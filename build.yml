@@ -1,0 +1,46 @@
+name: 🛩️ Drone Shooter Build
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:  # 수동 실행 버튼
+
+jobs:
+  build:
+    name: EAS Build (Android)
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📦 코드 가져오기
+        uses: actions/checkout@v4
+
+      - name: 🟢 Node.js 설정
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: 📥 패키지 설치
+        run: npm install --legacy-peer-deps
+
+      - name: 🔧 EAS CLI 설치
+        run: npm install -g eas-cli
+
+      - name: 🔐 Expo 로그인
+        run: eas whoami
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      - name: 📱 APK 빌드 (테스트용)
+        run: eas build --platform android --profile preview --non-interactive --no-wait
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      - name: 📦 AAB 빌드 (Play Store용)
+        run: eas build --platform android --profile production --non-interactive --no-wait
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      - name: ✅ 빌드 완료
+        run: |
+          echo "빌드가 EAS 서버에서 진행 중입니다!"
+          echo "https://expo.dev/accounts/jungmin2/projects/drone-shooter/builds 에서 확인하세요"
